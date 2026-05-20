@@ -1,0 +1,72 @@
+name: STEP4/Node.js/Build-Deploy
+
+on:
+  workflow_dispatch:
+  # push:
+  #   branches:
+  #     - feature/step4
+  #     - main
+
+
+# ↓ワークフロー内で有効な環境変数を追加
+
+
+# ↑ワークフロー内で有効な環境変数を追加
+# ↓OIDCトークンを取得するためのGitHub Actionsの設定
+
+
+# ↑OIDCトークンを取得するためのGitHub Actionsの設定
+
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout GitHub Action
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+
+      - name: Setup Node
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # ↓パッケージをzip形式で圧縮: zip -r package.zip . -x ".git/*"
+      
+      
+      # ↑パッケージをzip形式で圧縮: zip -r package.zip . -x ".git/*"
+      # ↓他のジョブに引き継ぎたいアーティファクトをアップロードするアクションを実行: actions/upload-artifact@v4
+
+
+      # ↑他のジョブに引き継ぎたいアーティファクトをアップロードするアクションを実行: actions/upload-artifact@v4
+
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: prod
+
+        
+    steps: 
+      # ↓buildジョブでアップロードしたアーティファクトをダウンロードするためのジョブ： actions/download-artifact@v4
+
+
+      # ↑buildジョブでアップロードしたアーティファクトをダウンロードするためのジョブ： actions/download-artifact@v4
+      # ↓AzureにOIDCトークンを使用してログインするためのアクションを実行: azure/login@v2
+
+
+      # ↑AzureにOIDCトークンを使用してログインするためのアクションを実行: azure/login@v2
+
+
+      - name: Deploy to Azure Functions
+        run: |
+          az functionapp deployment source config-zip \
+            -g ${{env.RESOURCE_GROUP}} \
+            -n ${{env.AZURE_FUNCTIONAPP_NAME}} \
+            --src ./package.zip
